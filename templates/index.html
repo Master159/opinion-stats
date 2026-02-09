@@ -1,0 +1,2872 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opinion.trade Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #667eea;
+        }
+
+        .tab:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tab.active {
+            background: white;
+            color: #764ba2;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .file-list {
+            margin: 20px 0;
+        }
+
+        .file-item {
+            background: #f8f8f8;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .file-date {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group select,
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group select[multiple] {
+            padding: 8px;
+            height: auto;
+            min-height: 200px;
+        }
+
+        .input-group select[multiple] option {
+            padding: 8px;
+            margin: 2px 0;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .input-group select[multiple] option:hover {
+            background: #f0f0f0;
+        }
+
+        .input-group select[multiple] option:checked {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .input-group select:focus,
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .top-markets {
+            margin: 20px 0;
+        }
+
+        .market-item {
+            padding: 15px;
+            background: #f8f8f8;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .market-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .market-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .excel-viewer {
+            margin: 20px 0;
+            overflow-x: auto;
+            background: white;
+            border: 1px solid #d0d0d0;
+        }
+
+        .excel-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            font-family: 'Calibri', 'Arial', sans-serif;
+        }
+
+        .excel-table th {
+            background: #f2f2f2;
+            color: #000;
+            padding: 6px 8px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border: 1px solid #d0d0d0;
+            font-weight: 600;
+        }
+
+        .excel-table td {
+            padding: 4px 8px;
+            border: 1px solid #d0d0d0;
+            background: white;
+        }
+
+        .excel-table tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        /* Цвета для бонусных маркетов */
+        .excel-table .bonus-row td,
+        .comparison-table .bonus-row td,
+        .custom-volume-table .bonus-row td {
+            background: #90EE90 !important;  /* Зелёный - все исходы */
+        }
+
+        .excel-table .partial-bonus-row td,
+        .comparison-table .partial-bonus-row td,
+        .custom-volume-table .partial-bonus-row td {
+            background: #FFFF00 !important;  /* Жёлтый - некоторые исходы */
+        }
+
+        .sheet-tabs {
+            display: flex;
+            gap: 2px;
+            margin-bottom: 0;
+            border-bottom: 2px solid #e0e0e0;
+            background: #f5f5f5;
+            padding: 5px 5px 0 5px;
+        }
+
+        /* Сортируемые заголовки */
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            padding-right: 50px !important; /* Увеличено для иконок */
+        }
+
+        th.sortable:hover {
+            background: #2d5177 !important;
+        }
+
+        /* Контейнер для иконок (сортировка + фильтр) */
+        th.sortable .header-icons {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* Иконка сортировки */
+        th.sortable .sort-icon {
+            opacity: 0.3;
+            font-size: 10px;
+        }
+
+        th.sortable:hover .sort-icon {
+            opacity: 0.6;
+        }
+
+        th.sortable.asc .sort-icon {
+            opacity: 1;
+        }
+
+        th.sortable.asc .sort-icon::before {
+            content: '▲';
+        }
+
+        th.sortable.desc .sort-icon {
+            opacity: 1;
+        }
+
+        th.sortable.desc .sort-icon::before {
+            content: '▼';
+        }
+
+        th.sortable .sort-icon::before {
+            content: '⇅';
+        }
+
+        /* Иконка фильтра */
+        th.sortable .filter-icon {
+            font-size: 12px;
+            opacity: 0.4;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+
+        th.sortable .filter-icon:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        th.sortable .filter-icon.active {
+            opacity: 1;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        /* Popup фильтра */
+        .filter-popup {
+            position: fixed;
+            background: white;
+            border: 2px solid #366092;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 10000;
+            min-width: 280px;
+            max-width: 400px;
+        }
+
+        .filter-popup h4 {
+            margin: 0 0 10px 0;
+            color: #366092;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .filter-popup .add-range-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .filter-popup .add-range-btn:hover {
+            background: #45a049;
+        }
+
+        .filter-popup .filter-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .filter-popup .range-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px;
+            background: #f8f8f8;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .filter-popup .range-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .filter-popup .range-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .filter-popup .remove-range-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 2px 8px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .filter-popup .remove-range-btn:hover {
+            background: #da190b;
+        }
+
+        .filter-popup .filter-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-popup label {
+            font-size: 12px;
+            width: 40px;
+            color: #666;
+        }
+
+        .filter-popup input {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .filter-popup input:focus {
+            outline: none;
+            border-color: #366092;
+        }
+
+        .filter-popup .filter-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-popup button {
+            flex: 1;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .filter-popup .btn-apply {
+            background: #366092;
+            color: white;
+        }
+
+        .filter-popup .btn-apply:hover {
+            background: #2d5177;
+        }
+
+        .filter-popup .btn-clear {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .filter-popup .btn-clear:hover {
+            background: #e0e0e0;
+        }
+
+        .filter-popup .hint {
+            font-size: 11px;
+            color: #999;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .sheet-tab {
+            padding: 8px 16px;
+            border: 1px solid #d0d0d0;
+            border-bottom: none;
+            background: #e8e8e8;
+            cursor: pointer;
+            font-weight: 500;
+            color: #000;
+            font-size: 12px;
+            border-radius: 4px 4px 0 0;
+            transition: all 0.2s;
+        }
+
+        .sheet-tab:hover {
+            background: #d8d8d8;
+        }
+
+        .sheet-tab.active {
+            background: white;
+            border-bottom: 2px solid white;
+            margin-bottom: -2px;
+            z-index: 1;
+        }
+
+        .sheet-content {
+            display: none;
+        }
+
+        .sheet-content.active {
+            display: block;
+        }
+
+        .delta-positive {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .delta-negative {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 11px;
+            font-family: 'Calibri', 'Arial', sans-serif;
+        }
+
+        .comparison-table th {
+            background: #f2f2f2;
+            color: #000;
+            padding: 8px 10px;
+            text-align: left;
+            border: 1px solid #d0d0d0;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 5px 10px;
+            border: 1px solid #d0d0d0;
+            background: white;
+        }
+
+        .comparison-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .comparison-table .bonus-row td {
+            background: #90EE90 !important;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Opinion.trade Dashboard</h1>
+            <p>Единый интерфейс для работы с маркетами Opinion</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('collect')">📊 Сбор данных</button>
+            <button class="tab" onclick="showTab('export')">📁 Экспорт в Excel</button>
+            <button class="tab" onclick="showTab('view')">👁️ Просмотр файлов</button>
+            <button class="tab" onclick="showTab('compare')">⚖️ Сравнение</button>
+            <button class="tab" onclick="showTab('orderbooks')">📖 Стаканы</button>
+            <button class="tab" onclick="showTab('liquidity')">💧 Анализ ликвидности</button>
+            <button class="tab" onclick="showTab('custom')">🔧 Альтернативный объём</button>
+            <button class="tab" onclick="showTab('stats')">📈 Статистика</button>
+        </div>
+
+        <!-- Вкладка: Сбор данных -->
+        <div id="tab-collect" class="tab-content active">
+            <h2>📊 Сбор данных с Opinion.trade</h2>
+            <p style="color: #666; margin: 15px 0;">Получает все маркеты через публичный API (БЕЗ ключа)</p>
+            
+            <button id="collectBtn" class="btn btn-primary" onclick="startCollection()">
+                🚀 Начать сбор данных
+            </button>
+
+            <div id="progressContainer" class="progress-container">
+                <p id="progressMessage" style="margin-bottom: 10px;"></p>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill">0%</div>
+                </div>
+            </div>
+
+            <div id="collectAlert"></div>
+
+            <div class="file-list" id="jsonFilesList">
+                <h3>Собранные снимки (JSON):</h3>
+                {% if json_files %}
+                    {% for file in json_files %}
+                    <div class="file-item">
+                        <div class="file-info">
+                            <div class="file-name">📄 {{ file }}</div>
+                            <div class="file-date">
+                                {% set parts = file.split('_') %}
+                                {% if parts|length > 2 %}
+                                    {{ parts[2].split('.')[0] if parts[2]|length == 8 and parts[2].isdigit() else '' }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn btn-secondary" onclick="downloadFile('{{ file }}')">⬇️ Скачать</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: #999;">Пока нет собранных данных</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Вкладка: Экспорт -->
+        <div id="tab-export" class="tab-content">
+            <h2>📁 Экспорт JSON в Excel</h2>
+            <p style="color: #666; margin: 15px 0;">Создаёт Excel файл с 4 листами</p>
+
+            <div class="input-group">
+                <label for="exportSelect">Выбери JSON файл:</label>
+                <select id="exportSelect">
+                    <option value="">-- Выбери файл --</option>
+                    {% for file in json_files %}
+                    <option value="{{ file }}">{{ file }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button class="btn btn-primary" onclick="exportToExcel()">
+                📊 Экспортировать в Excel
+            </button>
+
+            <div id="exportAlert"></div>
+
+            <div class="file-list">
+                <h3>Excel файлы:</h3>
+                {% if xlsx_files %}
+                    {% for file in xlsx_files %}
+                    <div class="file-item">
+                        <div class="file-info">
+                            <div class="file-name">📊 {{ file }}</div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn btn-secondary" onclick="downloadFile('{{ file }}')">⬇️ Скачать</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: #999;">Пока нет Excel файлов</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Вкладка: Просмотр файлов -->
+        <div id="tab-view" class="tab-content">
+            <h2>👁️ Просмотр Excel файлов</h2>
+            <p style="color: #666; margin: 15px 0;">Открой Excel файл прямо в браузере</p>
+
+            <div class="input-group">
+                <label for="viewExcelSelect">Выбери Excel файл:</label>
+                <select id="viewExcelSelect" onchange="viewExcelFile()">
+                    <option value="">-- Выбери файл --</option>
+                    {% for file in xlsx_files %}
+                    <option value="{{ file }}">{{ file }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div id="excelViewer" style="display: none;">
+                <div class="sheet-tabs" id="sheetTabs"></div>
+                <div id="sheetContents" class="excel-viewer"></div>
+            </div>
+        </div>
+
+        <!-- Вкладка: Сравнение -->
+        <div id="tab-compare" class="tab-content">
+            <h2>⚖️ Сравнение таблиц</h2>
+            <p style="color: #666; margin: 15px 0;">Сравни два Excel файла и посмотри дельту по объёмам</p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="input-group">
+                    <label for="compareFile1">Первый файл:</label>
+                    <select id="compareFile1">
+                        <option value="">-- Выбери файл --</option>
+                        {% for file in xlsx_files %}
+                            {% if 'comparison' not in file %}
+                            <option value="{{ file }}">{{ file }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="compareFile2">Второй файл:</label>
+                    <select id="compareFile2">
+                        <option value="">-- Выбери файл --</option>
+                        {% for file in xlsx_files %}
+                            {% if 'comparison' not in file %}
+                            <option value="{{ file }}">{{ file }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="compareMetric">Метрика для сравнения:</label>
+                <select id="compareMetric">
+                    <option value="volume_24h">Объём за 24 часа</option>
+                    <option value="volume_7d">Объём за 7 дней</option>
+                    <option value="total_volume">Общий объём</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="compareOutcomes" style="margin-right: 10px; width: auto; cursor: pointer;">
+                    <span>Сравнивать исходы вместо маркетов</span>
+                </label>
+                <p style="color: #999; font-size: 0.9em; margin: 5px 0 0 30px;">
+                    Сравнение на уровне конкретных вариантов (outcomes)
+                </p>
+            </div>
+
+            <div class="input-group">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="compareBonusOnly" style="margin-right: 10px; width: auto; cursor: pointer;">
+                    <span>Показывать только бонусные</span>
+                </label>
+                <p style="color: #999; font-size: 0.9em; margin: 5px 0 0 30px;">
+                    Фильтр: только маркеты/исходы с бонусными поинтами
+                </p>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="compareFiles()">
+                    ⚖️ Сравнить файлы
+                </button>
+                <button id="saveComparisonBtn" class="btn btn-secondary" onclick="saveComparison()" style="display: none;">
+                    💾 Сохранить результат в Excel
+                </button>
+            </div>
+
+            <div id="compareAlert"></div>
+
+            <div id="comparisonResults" style="display: none;">
+                <h3>Результаты сравнения</h3>
+                <div style="overflow-x: auto;">
+                    <table id="comparisonTable" class="comparison-table"></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка: Стаканы (Order Books) -->
+        <div id="tab-orderbooks" class="tab-content">
+            <h2>📖 Сбор стаканов (Order Books)</h2>
+            <p style="color: #666; margin: 15px 0;">
+                Собирает данные стаканов (ордера на покупку и продажу) для всех маркетов из выбранного Excel файла
+            </p>
+
+            <div class="input-group">
+                <label for="orderbooksSourceFile">
+                    <strong>Выберите Excel файл:</strong>
+                    <span style="color: #999; font-weight: normal;">
+                        (Стаканы будут собраны для всех маркетов из листа "Сводная информация")
+                    </span>
+                </label>
+                <select id="orderbooksSourceFile" class="form-control">
+                    <option value="">-- Выберите файл --</option>
+                    {% for file in xlsx_files %}
+                    <option value="{{ file }}">{{ file }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="orderbooksProxies">
+                    <strong>Прокси (опционально):</strong>
+                    <span style="color: #999; font-weight: normal;">
+                        Одна прокси = один поток. Формат: http://user:pass@ip:port
+                    </span>
+                </label>
+                <textarea id="orderbooksProxies" class="form-control" rows="5" placeholder="http://username:password@123.456.789.012:8080
+http://username:password@123.456.789.013:8080
+http://username:password@123.456.789.014:8080"></textarea>
+                <p style="color: #999; font-size: 0.9em; margin-top: 5px;">
+                    💡 <strong>Количество прокси = количество потоков.</strong> Например, 5 прокси = 5 параллельных потоков.<br>
+                    📦 Без прокси = последовательная обработка (медленно, но надёжно)
+                </p>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <button id="collectOrderbooksBtn" class="btn btn-primary" onclick="startOrderbooksCollection()">
+                    📖 Начать сбор стаканов
+                </button>
+            </div>
+
+            <div id="orderbooksProgressContainer" class="progress-container">
+                <p id="orderbooksProgressMessage" style="margin-bottom: 10px;"></p>
+                <div class="progress-bar">
+                    <div id="orderbooksProgressFill" class="progress-fill">0%</div>
+                </div>
+                <p id="orderbooksProgressDetail" style="margin-top: 10px; color: #666; font-size: 0.9em;"></p>
+            </div>
+
+            <div id="orderbooksAlert"></div>
+
+            <hr style="margin: 40px 0; border: none; border-top: 2px solid #eee;">
+
+            <h3>🔗 Объединение файлов стаканов</h3>
+            <p style="color: #666; margin: 15px 0;">
+                Объединяет несколько JSON файлов со стаканами в один. При дублировании маркетов берётся более свежая версия.
+            </p>
+
+            <div class="input-group">
+                <label><strong>Выберите файлы для объединения:</strong></label>
+                <div id="orderBooksMergeFilesList" style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 5px; padding: 10px; background: #f9f9f9;">
+                    <p style="color: #999;">Загрузка списка файлов...</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <button class="btn btn-primary" onclick="mergeOrderBooksFiles()">
+                    🔗 Объединить выбранные файлы
+                </button>
+            </div>
+
+            <div id="mergeOrderBooksAlert"></div>
+
+            <div class="file-list" id="orderbooksFilesList">
+                <h3>Собранные данные стаканов (JSON):</h3>
+                <div id="orderbooksFilesContent">
+                    <p style="color: #999;">Загрузка...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка: Анализ ликвидности -->
+        <div id="tab-liquidity" class="tab-content">
+            <h2>💧 Анализ ликвидности стаканов</h2>
+            <p style="color: #666; margin: 15px 0;">
+                Анализирует ликвидность в заданном диапазоне от лучших цен bid/ask
+            </p>
+
+            <div class="input-group">
+                <label for="liquiditySourceFile">
+                    <strong>Выберите JSON файл со стаканами:</strong>
+                </label>
+                <select id="liquiditySourceFile" class="form-control">
+                    <option value="">-- Выберите файл --</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="liquidityDepth">
+                    <strong>Диапазон углубления:</strong>
+                    <span style="color: #999; font-weight: normal;">
+                        (например, 0.005 = ±0.5% от лучшей цены)
+                    </span>
+                </label>
+                <input type="number" id="liquidityDepth" class="form-control" value="0.005" step="0.001" min="0.001">
+            </div>
+
+            <div style="margin-top: 15px;">
+                <button class="btn btn-primary" onclick="analyzeLiquidity()">
+                    💧 Проанализировать ликвидность
+                </button>
+            </div>
+
+            <div id="liquidityAlert"></div>
+
+            <div id="liquidityResults" style="display: none; margin-top: 30px;">
+                <h3>Результаты анализа</h3>
+                <div style="overflow-x: auto;">
+                    <table id="liquidityTable" class="comparison-table"></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка: Альтернативный объём -->
+        <div id="tab-custom" class="tab-content">
+            <h2>🔧 Альтернативный подсчёт объёма</h2>
+            <p style="color: #666; margin: 15px 0;">
+                Обход бага Opinion.trade: суммируем Volume 24h из нескольких снепшотов
+            </p>
+
+            <div class="input-group">
+                <label for="customVolumeFiles">
+                    Выбери файлы для суммирования (можно несколько):
+                    <span style="color: #999; font-size: 0.9em;">- зажми Ctrl/Cmd для множественного выбора</span>
+                </label>
+                <select id="customVolumeFiles" multiple size="10" style="height: auto;">
+                    {% for file in xlsx_files %}
+                        {% if 'comparison' not in file and 'custom_volume' not in file %}
+                        <option value="{{ file }}">{{ file }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <p style="color: #999; font-size: 0.9em; margin-top: 5px;">
+                    💡 Выбрано файлов: <span id="selectedFilesCount">0</span>
+                </p>
+            </div>
+
+            <div class="input-group">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="showDetailsCheckbox" style="margin-right: 10px; width: auto; cursor: pointer;">
+                    <span>📊 Показать детализацию по каждому файлу (отдельные столбцы)</span>
+                </label>
+                <p style="color: #999; font-size: 0.85em; margin-top: 5px; margin-left: 30px;">
+                    При включении будут добавлены столбцы с Volume 24h из каждого выбранного файла
+                </p>
+            </div>
+
+            <div class="input-group">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="customOutcomes" style="margin-right: 10px; width: auto; cursor: pointer;">
+                    <span>Подсчитывать исходы вместо маркетов</span>
+                </label>
+                <p style="color: #999; font-size: 0.9em; margin: 5px 0 0 30px;">
+                    Суммирование на уровне конкретных вариантов (outcomes)
+                </p>
+            </div>
+
+            <div class="input-group">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="customBonusOnly" style="margin-right: 10px; width: auto; cursor: pointer;">
+                    <span>Показывать только бонусные</span>
+                </label>
+                <p style="color: #999; font-size: 0.9em; margin: 5px 0 0 30px;">
+                    Фильтр: только маркеты/исходы с бонусными поинтами
+                </p>
+            </div>
+
+            <div class="input-group">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="showPriceCheckbox" style="margin-right: 10px; width: auto; cursor: pointer;">
+                    <span>📈 Показать цену исхода (Outcome Price)</span>
+                </label>
+                <p style="color: #999; font-size: 0.9em; margin: 5px 0 0 30px;">
+                    Добавляет колонку с ценой каждого исхода (только для режима "исходы")
+                </p>
+            </div>
+
+            <div class="input-group">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="showMarketVolumeCheckbox" style="margin-right: 10px; width: auto; cursor: pointer;">
+                    <span>📊 Показать объём всего маркета</span>
+                </label>
+                <p style="color: #999; font-size: 0.9em; margin: 5px 0 0 30px;">
+                    Добавляет колонку с суммарным объёмом всего маркета (только для режима "исходы")
+                </p>
+            </div>
+
+            <div class="input-group">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="showVolume7dCheckbox" style="margin-right: 10px; width: auto; cursor: pointer;">
+                    <span>📅 Показать Volume 7d</span>
+                </label>
+                <p style="color: #999; font-size: 0.9em; margin: 5px 0 0 30px;">
+                    Добавляет колонку с объёмом за 7 дней из самого свежего файла (для сравнения с суммой)
+                </p>
+            </div>
+
+            <hr style="margin: 30px 0; border: none; border-top: 2px solid #ddd;">
+
+            <div class="input-group">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="includeOrderBooksCheckbox" style="margin-right: 10px; width: auto; cursor: pointer;" onchange="toggleOrderBooksOptions()">
+                    <span>📖 Добавить данные стаканов (спреды и ликвидность)</span>
+                </label>
+                <p style="color: #999; font-size: 0.9em; margin: 5px 0 0 30px;">
+                    Включить информацию о спредах и ликвидности из файлов стаканов
+                </p>
+            </div>
+
+            <div id="orderBooksOptions" style="display: none; margin-left: 30px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label for="orderBooksFile">
+                        <strong>JSON файл со стаканами:</strong>
+                    </label>
+                    <select id="orderBooksFile" class="form-control">
+                        <option value="">-- Выберите файл --</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="orderBooksDepth">
+                        <strong>Диапазон углубления:</strong>
+                        <span style="color: #999; font-weight: normal;">
+                            (например, 0.005 = ±0.5% от лучшей цены)
+                        </span>
+                    </label>
+                    <input type="number" id="orderBooksDepth" class="form-control" value="0.005" step="0.001" min="0.001">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="calculateCustomVolume()">
+                    🧮 Рассчитать сумму
+                </button>
+                <button id="saveCustomBtn" class="btn btn-secondary" onclick="saveCustomVolume()" style="display: none;">
+                    💾 Сохранить результат в Excel
+                </button>
+            </div>
+
+            <div id="customAlert"></div>
+
+            <div id="customResults" style="display: none;">
+                <h3>Результаты</h3>
+                <p style="color: #666; font-size: 0.9em;" id="customSummary"></p>
+                <div style="overflow-x: auto;">
+                    <table id="customTable" class="comparison-table"></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вкладка: Статистика -->
+        <div id="tab-stats" class="tab-content">
+            <h2>📈 Статистика маркетов</h2>
+            <p style="color: #666; margin: 15px 0;">Просмотр статистики из собранных данных</p>
+
+            <div class="input-group">
+                <label for="statsSelect">Выбери JSON файл:</label>
+                <select id="statsSelect" onchange="loadStats()">
+                    <option value="">-- Выбери файл --</option>
+                    {% for file in json_files %}
+                    <option value="{{ file }}">{{ file }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div id="statsContent" style="display: none;">
+                <div class="stats-grid" id="statsGrid"></div>
+                
+                <div class="top-markets">
+                    <h3>🔥 Топ-10 по объёму 24ч</h3>
+                    <div id="topMarkets"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ДЛЯ ФИЛЬТРАЦИИ =====
+        let currentFilterPopup = null;
+        const tableFilters = new Map(); // Хранит фильтры для каждой таблицы: tableId -> {colIndex: {min, max}}
+        const hiddenColumns = new Map(); // Хранит скрытые столбцы: tableId -> Set(colIndex)
+        
+        // ===== ФУНКЦИИ ДЛЯ УПРАВЛЕНИЯ СКРЫТЫМИ СТОЛБЦАМИ =====
+        
+        function createHiddenColumnsPanel(table) {
+            // Ищем существующую панель или создаём новую
+            let panelId = `hidden-cols-panel-${table.id}`;
+            let panel = document.getElementById(panelId);
+            
+            if (!panel) {
+                panel = document.createElement('div');
+                panel.id = panelId;
+                panel.style.cssText = `
+                    position: sticky;
+                    top: 10px;
+                    margin: 10px 0;
+                    padding: 10px;
+                    background: #fff3cd;
+                    border: 1px solid #ffc107;
+                    border-radius: 5px;
+                    display: none;
+                    z-index: 100;
+                `;
+                
+                // Вставляем панель перед таблицей
+                table.parentNode.insertBefore(panel, table);
+            }
+            
+            updateHiddenColumnsPanel(table);
+        }
+        
+        function updateHiddenColumnsPanel(table) {
+            const panelId = `hidden-cols-panel-${table.id}`;
+            const panel = document.getElementById(panelId);
+            if (!panel) return;
+            
+            const hidden = hiddenColumns.get(table.id);
+            
+            if (!hidden || hidden.size === 0) {
+                panel.style.display = 'none';
+                return;
+            }
+            
+            panel.style.display = 'block';
+            
+            const headers = Array.from(table.querySelectorAll('thead th'));
+            let html = '<strong>👁️ Скрытые столбцы:</strong> ';
+            
+            const hiddenList = Array.from(hidden).map(colIndex => {
+                const columnName = headers[colIndex]?.dataset.columnName || `Столбец ${colIndex + 1}`;
+                return `
+                    <button 
+                        onclick="showColumn(document.getElementById('${table.id}'), ${colIndex})" 
+                        style="margin: 2px 5px; padding: 3px 8px; cursor: pointer; background: white; border: 1px solid #ddd; border-radius: 3px;"
+                        title="Показать столбец"
+                    >
+                        ${columnName} ✖
+                    </button>
+                `;
+            }).join('');
+            
+            html += hiddenList;
+            panel.innerHTML = html;
+        }
+        
+        function hideColumn(table, colIndex) {
+            const hidden = hiddenColumns.get(table.id);
+            hidden.add(colIndex);
+            
+            // Скрываем заголовок
+            const headers = table.querySelectorAll('thead th');
+            if (headers[colIndex]) {
+                headers[colIndex].style.display = 'none';
+            }
+            
+            // Скрываем ячейки в теле таблицы
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells[colIndex]) {
+                    cells[colIndex].style.display = 'none';
+                }
+            });
+            
+            updateHiddenColumnsPanel(table);
+        }
+        
+        function showColumn(table, colIndex) {
+            const hidden = hiddenColumns.get(table.id);
+            hidden.delete(colIndex);
+            
+            // Показываем заголовок
+            const headers = table.querySelectorAll('thead th');
+            if (headers[colIndex]) {
+                headers[colIndex].style.display = '';
+            }
+            
+            // Показываем ячейки в теле таблицы
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells[colIndex]) {
+                    cells[colIndex].style.display = '';
+                }
+            });
+            
+            updateHiddenColumnsPanel(table);
+        }
+        
+        // ===== ФУНКЦИЯ СОРТИРОВКИ И ФИЛЬТРАЦИИ ТАБЛИЦ =====
+        function makeSortable(table, originalData = null) {
+            const headers = table.querySelectorAll('thead th');
+            const tbody = table.querySelector('tbody');
+            
+            // Генерируем уникальный ID для таблицы если его нет
+            if (!table.id) {
+                table.id = 'table_' + Math.random().toString(36).substr(2, 9);
+            }
+            
+            // Инициализируем фильтры для этой таблицы
+            if (!tableFilters.has(table.id)) {
+                tableFilters.set(table.id, {});
+            }
+            
+            // Инициализируем скрытые столбцы для этой таблицы
+            if (!hiddenColumns.has(table.id)) {
+                hiddenColumns.set(table.id, new Set());
+            }
+            
+            // Сохраняем исходный порядок строк
+            if (!table.dataset.originalOrder) {
+                const rows = Array.from(tbody.querySelectorAll('tr'));
+                table.dataset.originalOrder = JSON.stringify(rows.map(row => row.outerHTML));
+            }
+            
+            // Создаём или обновляем панель скрытых столбцов
+            createHiddenColumnsPanel(table);
+            
+            // Добавляем обработчики на заголовки
+            headers.forEach((header, colIndex) => {
+                header.classList.add('sortable');
+                header.dataset.colIndex = colIndex;
+                header.dataset.sortState = 'none';  // none → desc → asc → none
+                
+                // Очищаем старое содержимое и создаём структуру с иконками
+                const headerText = header.textContent.trim();
+                header.innerHTML = '';
+                
+                // Сохраняем оригинальный текст в data-атрибуте для фильтра
+                header.dataset.columnName = headerText;
+                
+                // Текст заголовка
+                const textSpan = document.createElement('span');
+                textSpan.textContent = headerText;
+                textSpan.style.pointerEvents = 'none'; // Чтобы клик проходил через текст
+                header.appendChild(textSpan);
+                
+                // Контейнер для иконок
+                const iconsDiv = document.createElement('div');
+                iconsDiv.className = 'header-icons';
+                
+                // Иконка сортировки
+                const sortIcon = document.createElement('span');
+                sortIcon.className = 'sort-icon';
+                iconsDiv.appendChild(sortIcon);
+                
+                // Иконка фильтра
+                const filterIcon = document.createElement('span');
+                filterIcon.className = 'filter-icon';
+                filterIcon.innerHTML = '🔽';
+                filterIcon.title = 'Фильтр по диапазону';
+                filterIcon.onclick = (e) => {
+                    e.stopPropagation(); // Не вызываем сортировку
+                    showFilterPopup(table, colIndex, filterIcon);
+                };
+                iconsDiv.appendChild(filterIcon);
+                
+                // Иконка скрытия столбца
+                const hideIcon = document.createElement('span');
+                hideIcon.className = 'hide-column-icon';
+                hideIcon.innerHTML = '👁️';
+                hideIcon.title = 'Скрыть столбец';
+                hideIcon.style.cursor = 'pointer';
+                hideIcon.style.marginLeft = '3px';
+                hideIcon.onclick = (e) => {
+                    e.stopPropagation();
+                    hideColumn(table, colIndex);
+                };
+                iconsDiv.appendChild(hideIcon);
+                
+                header.appendChild(iconsDiv);
+                
+                // Клик на заголовок - сортировка
+                header.addEventListener('click', function(e) {
+                    // Игнорируем клик если это по иконке фильтра
+                    if (e.target.closest('.filter-icon')) return;
+                    
+                    const currentState = this.dataset.sortState;
+                    
+                    // Убираем сортировку с других колонок
+                    headers.forEach(h => {
+                        if (h !== this) {
+                            h.classList.remove('asc', 'desc');
+                            h.dataset.sortState = 'none';
+                        }
+                    });
+                    
+                    // Переключаем состояние: none → desc → asc → none
+                    let newState;
+                    if (currentState === 'none') {
+                        newState = 'desc';
+                    } else if (currentState === 'desc') {
+                        newState = 'asc';
+                    } else {
+                        newState = 'none';
+                    }
+                    
+                    this.dataset.sortState = newState;
+                    this.classList.remove('asc', 'desc');
+                    
+                    if (newState === 'none') {
+                        // Восстанавливаем исходный порядок и применяем фильтры
+                        const originalRows = JSON.parse(table.dataset.originalOrder);
+                        tbody.innerHTML = originalRows.join('');
+                        applyFilters(table);
+                    } else {
+                        // Сортируем
+                        this.classList.add(newState);
+                        sortTable(table, colIndex, newState);
+                    }
+                });
+            });
+            
+            // Применяем существующие фильтры если есть
+            applyFilters(table);
+        }
+        
+        // ===== ФУНКЦИИ ФИЛЬТРАЦИИ =====
+        
+        function showFilterPopup(table, colIndex, filterIcon) {
+            // Закрываем предыдущий popup если есть
+            if (currentFilterPopup) {
+                currentFilterPopup.remove();
+            }
+            
+            // Получаем имя колонки из data-атрибута
+            const header = table.querySelectorAll('thead th')[colIndex];
+            const colName = header.dataset.columnName || header.textContent.trim();
+            
+            // Проверяем это колонка "Тип" - для неё особая фильтрация
+            if (colName === 'Тип') {
+                showCategoricalFilter(table, colIndex, filterIcon, colName);
+                return;
+            }
+            
+            // Получаем текущие значения фильтра
+            const filters = tableFilters.get(table.id);
+            const currentFilter = filters[colIndex] || {ranges: [{min: '', max: ''}]};
+            
+            // Создаём popup для числовых фильтров
+            const popup = document.createElement('div');
+            popup.className = 'filter-popup';
+            
+            // Позиционируем popup возле иконки
+            const iconRect = filterIcon.getBoundingClientRect();
+            popup.style.left = iconRect.left + 'px';
+            popup.style.top = (iconRect.bottom + 5) + 'px';
+            
+            // Создаём HTML с множественными диапазонами
+            let rangesHTML = '';
+            const ranges = currentFilter.ranges || [{min: '', max: ''}];
+            
+            ranges.forEach((range, index) => {
+                const showRemove = ranges.length > 1;
+                rangesHTML += `
+                    <div class="range-group" data-range-index="${index}">
+                        ${ranges.length > 1 ? `
+                            <div class="range-header">
+                                <span class="range-label">Диапазон ${index + 1}</span>
+                                ${showRemove ? `<button class="remove-range-btn" onclick="removeRange(${index})">✕</button>` : ''}
+                            </div>
+                        ` : ''}
+                        <div class="filter-input-group">
+                            <label>От:</label>
+                            <input type="text" class="filter-min" data-range="${index}" value="${range.min}" placeholder="мин">
+                        </div>
+                        <div class="filter-input-group">
+                            <label>До:</label>
+                            <input type="text" class="filter-max" data-range="${index}" value="${range.max}" placeholder="макс">
+                        </div>
+                    </div>
+                `;
+            });
+            
+            popup.innerHTML = `
+                <h4>
+                    <span>Фильтр: ${colName}</span>
+                    <button class="add-range-btn" title="Добавить диапазон">+</button>
+                </h4>
+                <div class="filter-inputs" id="rangesContainer">
+                    ${rangesHTML}
+                </div>
+                <div class="filter-buttons">
+                    <button class="btn-apply">Применить</button>
+                    <button class="btn-clear">Сбросить</button>
+                </div>
+                <div class="hint">Формат: 0,156. Можно задать несколько диапазонов</div>
+            `;
+            
+            document.body.appendChild(popup);
+            currentFilterPopup = popup;
+            
+            // Функция добавления нового диапазона
+            popup.querySelector('.add-range-btn').onclick = (e) => {
+                e.stopPropagation();
+                const container = popup.querySelector('#rangesContainer');
+                const currentRanges = container.querySelectorAll('.range-group');
+                const newIndex = currentRanges.length;
+                
+                const newRange = document.createElement('div');
+                newRange.className = 'range-group';
+                newRange.dataset.rangeIndex = newIndex;
+                newRange.innerHTML = `
+                    <div class="range-header">
+                        <span class="range-label">Диапазон ${newIndex + 1}</span>
+                        <button class="remove-range-btn">✕</button>
+                    </div>
+                    <div class="filter-input-group">
+                        <label>От:</label>
+                        <input type="text" class="filter-min" data-range="${newIndex}" placeholder="мин">
+                    </div>
+                    <div class="filter-input-group">
+                        <label>До:</label>
+                        <input type="text" class="filter-max" data-range="${newIndex}" placeholder="макс">
+                    </div>
+                `;
+                
+                // Обработчик удаления
+                newRange.querySelector('.remove-range-btn').onclick = function() {
+                    newRange.remove();
+                    // Обновляем нумерацию
+                    updateRangeNumbers(popup);
+                };
+                
+                container.appendChild(newRange);
+            };
+            
+            // Обработчики удаления для существующих диапазонов
+            popup.querySelectorAll('.remove-range-btn').forEach(btn => {
+                btn.onclick = function() {
+                    this.closest('.range-group').remove();
+                    updateRangeNumbers(popup);
+                };
+            });
+            
+            // Фокус на первое поле
+            popup.querySelector('.filter-min').focus();
+            
+            // Обработчики кнопок
+            popup.querySelector('.btn-apply').onclick = () => {
+                const rangeGroups = popup.querySelectorAll('.range-group');
+                const ranges = [];
+                
+                rangeGroups.forEach(group => {
+                    const minInput = group.querySelector('.filter-min');
+                    const maxInput = group.querySelector('.filter-max');
+                    const min = minInput.value.trim();
+                    const max = maxInput.value.trim();
+                    
+                    // Добавляем только непустые диапазоны
+                    if (min !== '' || max !== '') {
+                        ranges.push({min, max});
+                    }
+                });
+                
+                applyFilter(table, colIndex, ranges, filterIcon);
+                popup.remove();
+                currentFilterPopup = null;
+            };
+            
+            popup.querySelector('.btn-clear').onclick = () => {
+                clearFilter(table, colIndex, filterIcon);
+                popup.remove();
+                currentFilterPopup = null;
+            };
+            
+            // Закрытие по клику вне popup
+            setTimeout(() => {
+                document.addEventListener('click', function closePopup(e) {
+                    if (!popup.contains(e.target) && e.target !== filterIcon) {
+                        popup.remove();
+                        currentFilterPopup = null;
+                        document.removeEventListener('click', closePopup);
+                    }
+                });
+            }, 0);
+            
+            // Enter для применения
+            popup.querySelectorAll('input').forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        popup.querySelector('.btn-apply').click();
+                    }
+                });
+            });
+        }
+        
+        // Обновление нумерации диапазонов
+        function updateRangeNumbers(popup) {
+            const rangeGroups = popup.querySelectorAll('.range-group');
+            rangeGroups.forEach((group, index) => {
+                group.dataset.rangeIndex = index;
+                const label = group.querySelector('.range-label');
+                if (label) {
+                    label.textContent = `Диапазон ${index + 1}`;
+                }
+                const inputs = group.querySelectorAll('input');
+                inputs.forEach(input => {
+                    input.dataset.range = index;
+                });
+            });
+        }
+        
+        // Фильтр для категориальных данных (чекбоксы)
+        function showCategoricalFilter(table, colIndex, filterIcon, colName) {
+            const filters = tableFilters.get(table.id);
+            const currentFilter = filters[colIndex] || {categories: ['binary', 'categorical']};
+            
+            const popup = document.createElement('div');
+            popup.className = 'filter-popup';
+            
+            const iconRect = filterIcon.getBoundingClientRect();
+            popup.style.left = iconRect.left + 'px';
+            popup.style.top = (iconRect.bottom + 5) + 'px';
+            
+            popup.innerHTML = `
+                <h4>Фильтр: ${colName}</h4>
+                <div class="filter-inputs">
+                    <label style="display: flex; align-items: center; cursor: pointer; margin-bottom: 8px;">
+                        <input type="checkbox" id="filter-binary" ${currentFilter.categories.includes('binary') ? 'checked' : ''} style="margin-right: 8px;">
+                        <span>Binary (2 исхода)</span>
+                    </label>
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="checkbox" id="filter-categorical" ${currentFilter.categories.includes('categorical') ? 'checked' : ''} style="margin-right: 8px;">
+                        <span>Categorical (>2 исходов)</span>
+                    </label>
+                </div>
+                <div class="filter-buttons">
+                    <button class="btn-apply">Применить</button>
+                    <button class="btn-clear">Сбросить</button>
+                </div>
+            `;
+            
+            document.body.appendChild(popup);
+            currentFilterPopup = popup;
+            
+            // Обработчики кнопок
+            popup.querySelector('.btn-apply').onclick = () => {
+                const binary = popup.querySelector('#filter-binary').checked;
+                const categorical = popup.querySelector('#filter-categorical').checked;
+                const categories = [];
+                if (binary) categories.push('binary');
+                if (categorical) categories.push('categorical');
+                
+                applyCategoricalFilter(table, colIndex, categories, filterIcon);
+                popup.remove();
+                currentFilterPopup = null;
+            };
+            
+            popup.querySelector('.btn-clear').onclick = () => {
+                clearFilter(table, colIndex, filterIcon);
+                popup.remove();
+                currentFilterPopup = null;
+            };
+            
+            // Закрытие по клику вне popup
+            setTimeout(() => {
+                document.addEventListener('click', function closePopup(e) {
+                    if (!popup.contains(e.target) && e.target !== filterIcon) {
+                        popup.remove();
+                        currentFilterPopup = null;
+                        document.removeEventListener('click', closePopup);
+                    }
+                });
+            }, 0);
+        }
+        
+        function applyFilter(table, colIndex, ranges, filterIcon) {
+            const filters = tableFilters.get(table.id);
+            
+            if (ranges.length === 0) {
+                // Нет диапазонов - удаляем фильтр
+                delete filters[colIndex];
+                filterIcon.classList.remove('active');
+            } else {
+                // Парсим и объединяем пересекающиеся диапазоны
+                const parsedRanges = ranges.map(r => ({
+                    min: r.min ? parseFloat(r.min.replace(',', '.')) : -Infinity,
+                    max: r.max ? parseFloat(r.max.replace(',', '.')) : Infinity,
+                    minStr: r.min,
+                    maxStr: r.max
+                }));
+                
+                // Сортируем по min
+                parsedRanges.sort((a, b) => a.min - b.min);
+                
+                // Объединяем пересекающиеся диапазоны
+                const mergedRanges = [];
+                let current = parsedRanges[0];
+                
+                for (let i = 1; i < parsedRanges.length; i++) {
+                    const next = parsedRanges[i];
+                    
+                    // Проверяем пересечение: следующий начинается до конца текущего
+                    if (next.min <= current.max) {
+                        // Объединяем: расширяем текущий до max из обоих
+                        current.max = Math.max(current.max, next.max);
+                        current.maxStr = current.max === Infinity ? '' : current.max.toString().replace('.', ',');
+                    } else {
+                        // Не пересекаются - сохраняем текущий и начинаем новый
+                        mergedRanges.push(current);
+                        current = next;
+                    }
+                }
+                mergedRanges.push(current); // Добавляем последний
+                
+                // Сохраняем объединённые диапазоны
+                filters[colIndex] = {
+                    ranges: mergedRanges.map(r => ({
+                        min: r.minStr,
+                        max: r.maxStr
+                    })),
+                    type: 'numeric'
+                };
+                filterIcon.classList.add('active');
+            }
+            
+            applyFilters(table);
+        }
+        
+        function applyCategoricalFilter(table, colIndex, categories, filterIcon) {
+            const filters = tableFilters.get(table.id);
+            
+            if (categories.length === 0 || categories.length === 2) {
+                // Если ничего не выбрано или всё выбрано - удаляем фильтр
+                delete filters[colIndex];
+                filterIcon.classList.remove('active');
+            } else {
+                // Сохраняем категориальный фильтр
+                filters[colIndex] = {categories: categories, type: 'categorical'};
+                filterIcon.classList.add('active');
+            }
+            
+            applyFilters(table);
+        }
+        
+        function clearFilter(table, colIndex, filterIcon) {
+            const filters = tableFilters.get(table.id);
+            delete filters[colIndex];
+            filterIcon.classList.remove('active');
+            applyFilters(table);
+        }
+        
+        function applyFilters(table) {
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const filters = tableFilters.get(table.id);
+            
+            rows.forEach(row => {
+                let visible = true;
+                
+                // Проверяем каждый активный фильтр
+                for (const [colIndex, filter] of Object.entries(filters)) {
+                    const cell = row.cells[parseInt(colIndex)];
+                    if (!cell) continue;
+                    
+                    // Проверяем тип фильтра
+                    if (filter.type === 'categorical') {
+                        // Категориальный фильтр (для типа маркета)
+                        const cellValue = cell.textContent.trim().toLowerCase();
+                        if (!filter.categories.includes(cellValue)) {
+                            visible = false;
+                            break;
+                        }
+                    } else {
+                        // Числовой фильтр с множественными диапазонами
+                        const cellValue = cell.textContent.trim();
+                        const numValue = parseNumber(cellValue);
+                        
+                        // Если значение невалидное (N/A, пустое и т.д.) - не проходит фильтр
+                        if (numValue === null) {
+                            visible = false;
+                            break;
+                        }
+                        
+                        // Проверяем попадание в ЛЮБОЙ из диапазонов
+                        const ranges = filter.ranges || [{min: filter.min, max: filter.max}]; // Обратная совместимость
+                        let inAnyRange = false;
+                        
+                        for (const range of ranges) {
+                            const minValue = range.min ? parseFloat(range.min.replace(',', '.')) : -Infinity;
+                            const maxValue = range.max ? parseFloat(range.max.replace(',', '.')) : Infinity;
+                            
+                            if (numValue >= minValue && numValue <= maxValue) {
+                                inAnyRange = true;
+                                break;
+                            }
+                        }
+                        
+                        if (!inAnyRange) {
+                            visible = false;
+                            break;
+                        }
+                    }
+                }
+                
+                row.style.display = visible ? '' : 'none';
+            });
+        }
+        
+        function sortTable(table, colIndex, direction) {
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            // Сортируем только видимые строки (учитываем фильтры)
+            const visibleRows = rows.filter(row => row.style.display !== 'none');
+            const hiddenRows = rows.filter(row => row.style.display === 'none');
+            
+            // Функция для парсинга числа из строки с разными форматами
+            function parseNumber(str) {
+                if (!str) return 0;
+                
+                // Удаляем $ и все пробелы
+                let cleaned = str.replace(/[$\s]/g, '');
+                
+                // Проверяем есть ли И запятая И точка
+                const hasComma = cleaned.includes(',');
+                const hasDot = cleaned.includes('.');
+                
+                if (hasComma && hasDot) {
+                    // Оба разделителя есть - определяем какой десятичный
+                    const lastComma = cleaned.lastIndexOf(',');
+                    const lastDot = cleaned.lastIndexOf('.');
+                    
+                    if (lastDot > lastComma) {
+                        // Американский формат: 1,000.50 → удаляем запятые
+                        cleaned = cleaned.replace(/,/g, '');
+                    } else {
+                        // Европейский формат: 1.000,50 → удаляем точки, заменяем запятую
+                        cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+                    }
+                } else if (hasComma) {
+                    // Только запятая - европейский формат: 1000,50 → заменяем на точку
+                    cleaned = cleaned.replace(',', '.');
+                }
+                // Если только точка или ничего - оставляем как есть
+                
+                return parseFloat(cleaned) || 0;
+            }
+            
+            // Определяем тип данных в колонке (по первой видимой строке)
+            const firstCellText = visibleRows[0]?.cells[colIndex]?.textContent.trim() || '';
+            const testNumber = parseNumber(firstCellText);
+            // Колонка числовая если: парсится в число ИЛИ содержит $ или N/A (признаки числовой колонки)
+            const isNumeric = (testNumber !== null) || firstCellText.match(/[$\d\s,.]/) || firstCellText === 'N/A';
+            
+            visibleRows.sort((a, b) => {
+                let aValue = a.cells[colIndex]?.textContent.trim() || '';
+                let bValue = b.cells[colIndex]?.textContent.trim() || '';
+                
+                // Обработка числовых значений
+                if (isNumeric) {
+                    aValue = parseNumber(aValue);
+                    bValue = parseNumber(bValue);
+                    
+                    // Обработка null значений (N/A и т.д.) - они идут в конец
+                    if (aValue === null && bValue === null) return 0;
+                    if (aValue === null) return 1;  // a в конец
+                    if (bValue === null) return -1; // b в конец
+                    
+                    return direction === 'desc' ? bValue - aValue : aValue - bValue;
+                }
+                
+                // Обработка строковых значений
+                if (direction === 'desc') {
+                    return bValue.localeCompare(aValue);
+                } else {
+                    return aValue.localeCompare(bValue);
+                }
+            });
+            
+            // Очищаем tbody
+            tbody.innerHTML = '';
+            
+            // Добавляем сначала отсортированные видимые, потом скрытые
+            visibleRows.forEach(row => tbody.appendChild(row));
+            hiddenRows.forEach(row => tbody.appendChild(row));
+        }
+        
+        // Делаем parseNumber глобальной для использования в фильтрах
+        function parseNumber(str) {
+            if (!str) return null;
+            
+            let cleaned = str.replace(/[$\s]/g, '');
+            
+            const hasComma = cleaned.includes(',');
+            const hasDot = cleaned.includes('.');
+            
+            if (hasComma && hasDot) {
+                const lastComma = cleaned.lastIndexOf(',');
+                const lastDot = cleaned.lastIndexOf('.');
+                
+                if (lastDot > lastComma) {
+                    cleaned = cleaned.replace(/,/g, '');
+                } else {
+                    cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+                }
+            } else if (hasComma) {
+                cleaned = cleaned.replace(',', '.');
+            }
+            
+            const result = parseFloat(cleaned);
+            return isNaN(result) ? null : result;
+        }
+
+        // ===== ОСНОВНОЙ КОД =====
+        function showTab(tabName) {
+            // Убираем активный класс со всех табов
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Добавляем активный класс выбранному табу
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        function startCollection() {
+            const btn = document.getElementById('collectBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const alertDiv = document.getElementById('collectAlert');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span> Сбор данных...';
+            progressContainer.style.display = 'block';
+            alertDiv.innerHTML = '';
+
+            fetch('/api/collect', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    
+                    // Отслеживаем прогресс
+                    const interval = setInterval(() => {
+                        fetch('/api/status')
+                            .then(r => r.json())
+                            .then(status => {
+                                document.getElementById('progressFill').style.width = status.progress + '%';
+                                document.getElementById('progressFill').textContent = status.progress + '%';
+                                document.getElementById('progressMessage').textContent = status.message;
+
+                                if (!status.running) {
+                                    clearInterval(interval);
+                                    btn.disabled = false;
+                                    btn.innerHTML = '🚀 Начать сбор данных';
+                                    
+                                    if (status.error) {
+                                        alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${status.error}</div>`;
+                                    } else if (status.filename) {
+                                        alertDiv.innerHTML = `<div class="alert alert-success">✅ Данные собраны! Файл: ${status.filename}</div>`;
+                                        setTimeout(() => location.reload(), 2000);
+                                    }
+                                }
+                            });
+                    }, 500);
+                })
+                .catch(error => {
+                    btn.disabled = false;
+                    btn.innerHTML = '🚀 Начать сбор данных';
+                    alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${error.message}</div>`;
+                });
+        }
+
+        function exportToExcel() {
+            const select = document.getElementById('exportSelect');
+            const alertDiv = document.getElementById('exportAlert');
+            const filename = select.value;
+
+            if (!filename) {
+                alertDiv.innerHTML = '<div class="alert alert-error">❌ Выбери файл</div>';
+                return;
+            }
+
+            alertDiv.innerHTML = '<div class="alert">⏳ Экспортирую...</div>';
+
+            fetch('/api/export', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ filename: filename })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                alertDiv.innerHTML = `<div class="alert alert-success">✅ Excel файл создан: ${data.filename}</div>`;
+                setTimeout(() => location.reload(), 2000);
+            })
+            .catch(error => {
+                alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${error.message}</div>`;
+            });
+        }
+
+        function viewExcelFile() {
+            const select = document.getElementById('viewExcelSelect');
+            const filename = select.value;
+            const viewer = document.getElementById('excelViewer');
+
+            if (!filename) {
+                viewer.style.display = 'none';
+                return;
+            }
+
+            fetch(`/api/view_excel/${filename}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+
+                    const tabsContainer = document.getElementById('sheetTabs');
+                    const contentsContainer = document.getElementById('sheetContents');
+
+                    // Создаём вкладки для листов
+                    tabsContainer.innerHTML = Object.keys(data.sheets).map((sheetName, index) => `
+                        <button class="sheet-tab ${index === 0 ? 'active' : ''}" 
+                                onclick="showSheet('${sheetName}', this)">
+                            ${sheetName}
+                        </button>
+                    `).join('');
+
+                    // Создаём содержимое листов
+                    contentsContainer.innerHTML = Object.entries(data.sheets).map(([sheetName, sheetData], index) => {
+                        const rows = sheetData.rows;
+                        
+                        let tableHtml = `
+                            <div class="sheet-content ${index === 0 ? 'active' : ''}" id="sheet-${sheetName}">
+                                <p style="color: #666; margin-bottom: 10px; font-size: 11px;">
+                                    Строк: ${sheetData.total_rows} | Столбцов: ${sheetData.total_cols}
+                                    ${sheetData.total_rows > 1000 ? ' (показаны первые 1000)' : ''}
+                                </p>
+                                <table class="excel-table" data-sheet="${sheetName}">
+                                    <thead>
+                        `;
+                        
+                        // Заголовки (первая строка)
+                        if (rows.length > 0) {
+                            tableHtml += '<tr>';
+                            rows[0].cells.forEach(cell => {
+                                tableHtml += `<th>${cell}</th>`;
+                            });
+                            tableHtml += '</tr></thead><tbody>';
+                            
+                            // Данные (остальные строки)
+                            for (let i = 1; i < rows.length; i++) {
+                                const rowData = rows[i];
+                                let rowClass = '';
+                                if (rowData.color_type === 'green') {
+                                    rowClass = 'bonus-row';
+                                } else if (rowData.color_type === 'yellow') {
+                                    rowClass = 'partial-bonus-row';
+                                }
+                                tableHtml += `<tr class="${rowClass}">`;
+                                rowData.cells.forEach(cell => {
+                                    tableHtml += `<td>${cell}</td>`;
+                                });
+                                tableHtml += '</tr>';
+                            }
+                        }
+                        
+                        tableHtml += '</tbody></table></div>';
+                        return tableHtml;
+                    }).join('');
+
+                    // Применяем сортировку ко всем таблицам
+                    document.querySelectorAll('.excel-table').forEach(table => {
+                        makeSortable(table);
+                    });
+
+                    viewer.style.display = 'block';
+                })
+                .catch(error => {
+                    alert('Ошибка загрузки файла: ' + error.message);
+                });
+        }
+
+        function showSheet(sheetName, button) {
+            // Убираем активный класс со всех вкладок и содержимого
+            document.querySelectorAll('.sheet-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.sheet-content').forEach(content => content.classList.remove('active'));
+
+            // Добавляем активный класс
+            button.classList.add('active');
+            document.getElementById('sheet-' + sheetName).classList.add('active');
+        }
+
+        let currentComparison = null;
+
+        function compareFiles() {
+            const file1 = document.getElementById('compareFile1').value;
+            const file2 = document.getElementById('compareFile2').value;
+            const metric = document.getElementById('compareMetric').value;
+            const compareOutcomes = document.getElementById('compareOutcomes').checked;
+            const bonusOnly = document.getElementById('compareBonusOnly').checked;
+            const alertDiv = document.getElementById('compareAlert');
+            const resultsDiv = document.getElementById('comparisonResults');
+            const saveBtn = document.getElementById('saveComparisonBtn');
+
+            if (!file1 || !file2) {
+                alertDiv.innerHTML = '<div class="alert alert-error">❌ Выбери оба файла</div>';
+                return;
+            }
+
+            if (file1 === file2) {
+                alertDiv.innerHTML = '<div class="alert alert-error">❌ Выбери разные файлы</div>';
+                return;
+            }
+
+            alertDiv.innerHTML = '<div class="alert">⏳ Сравниваю файлы...</div>';
+
+            fetch('/api/compare', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    file1, 
+                    file2, 
+                    metric,
+                    compare_outcomes: compareOutcomes,
+                    bonus_only: bonusOnly
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                currentComparison = data;
+                alertDiv.innerHTML = '<div class="alert alert-success">✅ Сравнение выполнено!</div>';
+
+                // Отображаем результаты
+                const table = document.getElementById('comparisonTable');
+                const isOutcomes = data.compare_outcomes || false;
+
+                let html = `
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            ${isOutcomes ? '<th>Исход</th>' : ''}
+                            <th>${file1}</th>
+                            <th>${file2}</th>
+                            <th>Дельта (абс.)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                `;
+
+                data.comparison.forEach(item => {
+                    // Определяем класс строки по типу цвета
+                    let rowClass = '';
+                    if (item.color_type === 'green') {
+                        rowClass = 'bonus-row';  // Зелёный - все исходы
+                    } else if (item.color_type === 'yellow') {
+                        rowClass = 'partial-bonus-row';  // Жёлтый - некоторые исходы
+                    }
+                    
+                    html += `
+                        <tr class="${rowClass}">
+                            <td>${item.market_id}</td>
+                            <td>${item.title}</td>
+                            ${isOutcomes ? `<td>${item.outcome}</td>` : ''}
+                            <td>$${item.value1.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                            <td>$${item.value2.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                            <td>$${item.delta.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody>';
+                table.innerHTML = html;
+
+                resultsDiv.style.display = 'block';
+                saveBtn.style.display = 'inline-block';
+            })
+            .catch(error => {
+                alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${error.message}</div>`;
+            });
+        }
+
+        function saveComparison() {
+            if (!currentComparison) {
+                alert('Нет данных для сохранения');
+                return;
+            }
+
+            const alertDiv = document.getElementById('compareAlert');
+            alertDiv.innerHTML = '<div class="alert">⏳ Сохраняю в Excel...</div>';
+
+            fetch('/api/save_comparison', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(currentComparison)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                alertDiv.innerHTML = `<div class="alert alert-success">✅ Сохранено: ${data.filename}</div>`;
+                setTimeout(() => location.reload(), 2000);
+            })
+            .catch(error => {
+                alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${error.message}</div>`;
+            });
+        }
+
+        function loadStats() {
+            const select = document.getElementById('statsSelect');
+            const filename = select.value;
+            const content = document.getElementById('statsContent');
+            const grid = document.getElementById('statsGrid');
+            const topMarkets = document.getElementById('topMarkets');
+
+            if (!filename) {
+                content.style.display = 'none';
+                return;
+            }
+
+            fetch(`/api/stats/${filename}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+
+                    // Отображаем статистику
+                    grid.innerHTML = `
+                        <div class="stat-card">
+                            <div class="stat-label">Всего маркетов</div>
+                            <div class="stat-value">${data.total_markets}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Объём (всего)</div>
+                            <div class="stat-value">$${(data.total_volume / 1000000).toFixed(1)}M</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Объём 24ч</div>
+                            <div class="stat-value">$${(data.volume_24h / 1000000).toFixed(1)}M</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Объём 7д</div>
+                            <div class="stat-value">$${(data.volume_7d / 1000000).toFixed(1)}M</div>
+                        </div>
+                    `;
+
+                    // Отображаем топ маркетов
+                    topMarkets.innerHTML = data.top_markets.map((m, i) => `
+                        <div class="market-item">
+                            <div class="market-title">${i + 1}. ${m.title}</div>
+                            <div class="market-stats">
+                                <span>24ч: $${m.volume_24h.toLocaleString()}</span>
+                                <span>7д: $${m.volume_7d.toLocaleString()}</span>
+                                <span>Всего: $${m.total_volume.toLocaleString()}</span>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    content.style.display = 'block';
+                })
+                .catch(error => {
+                    alert('Ошибка загрузки статистики: ' + error.message);
+                });
+        }
+
+        function downloadFile(filename) {
+            window.location.href = `/download/${filename}`;
+        }
+
+        // Обновляем счётчик выбранных файлов
+        document.addEventListener('DOMContentLoaded', function() {
+            const filesSelect = document.getElementById('customVolumeFiles');
+            if (filesSelect) {
+                filesSelect.addEventListener('change', function() {
+                    const count = filesSelect.selectedOptions.length;
+                    document.getElementById('selectedFilesCount').textContent = count;
+                });
+            }
+        });
+
+        let currentCustomVolume = null;
+
+        // === ФУНКЦИИ ДЛЯ РАБОТЫ СО СТАКАНАМИ В АЛЬТЕРНАТИВНОМ ОБЪЁМЕ ===
+        
+        function toggleOrderBooksOptions() {
+            const checkbox = document.getElementById('includeOrderBooksCheckbox');
+            const optionsDiv = document.getElementById('orderBooksOptions');
+            
+            if (checkbox.checked) {
+                optionsDiv.style.display = 'block';
+                // Загружаем список файлов если ещё не загружен
+                loadOrderBooksFilesForCustomVolume();
+            } else {
+                optionsDiv.style.display = 'none';
+            }
+        }
+        
+        function loadOrderBooksFilesForCustomVolume() {
+            const select = document.getElementById('orderBooksFile');
+            
+            // Проверяем, не загружены ли уже
+            if (select.options.length > 1) return;
+            
+            fetch('/api/list_files?type=order_books')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.files && data.files.length > 0) {
+                        data.files.forEach(file => {
+                            const option = document.createElement('option');
+                            option.value = file;
+                            option.textContent = file;
+                            select.appendChild(option);
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки списка файлов стаканов:', error);
+                });
+        }
+
+        function calculateCustomVolume() {
+            const filesSelect = document.getElementById('customVolumeFiles');
+            const selectedFiles = Array.from(filesSelect.selectedOptions).map(opt => opt.value);
+            const showDetails = document.getElementById('showDetailsCheckbox').checked;
+            const calculateOutcomes = document.getElementById('customOutcomes').checked;
+            const bonusOnly = document.getElementById('customBonusOnly').checked;
+            const alertDiv = document.getElementById('customAlert');
+            const resultsDiv = document.getElementById('customResults');
+            const saveBtn = document.getElementById('saveCustomBtn');
+
+            // Параметры для стаканов
+            const includeOrderBooks = document.getElementById('includeOrderBooksCheckbox').checked;
+            const orderBooksFile = document.getElementById('orderBooksFile').value;
+            const orderBooksDepth = parseFloat(document.getElementById('orderBooksDepth').value);
+
+            if (selectedFiles.length === 0) {
+                alertDiv.innerHTML = '<div class="alert alert-error">❌ Выбери хотя бы один файл</div>';
+                return;
+            }
+
+            if (includeOrderBooks && !orderBooksFile) {
+                alertDiv.innerHTML = '<div class="alert alert-error">❌ Выбери JSON файл со стаканами</div>';
+                return;
+            }
+
+            alertDiv.innerHTML = `<div class="alert">⏳ Рассчитываю сумму из ${selectedFiles.length} файлов...</div>`;
+
+            const requestBody = { 
+                files: selectedFiles,
+                show_details: showDetails,
+                calculate_outcomes: calculateOutcomes,
+                bonus_only: bonusOnly
+            };
+
+            // Добавляем параметры стаканов если включено
+            if (includeOrderBooks) {
+                requestBody.order_books_file = orderBooksFile;
+                requestBody.order_books_depth = orderBooksDepth;
+            }
+
+            fetch('/api/calculate_custom_volume', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                currentCustomVolume = data;
+                alertDiv.innerHTML = '<div class="alert alert-success">✅ Расчёт выполнен!</div>';
+
+                // Обновляем саммари
+                const detailsInfo = data.show_details ? ' (с детализацией)' : '';
+                const itemsLabel = data.calculate_outcomes ? 'Исходов' : 'Маркетов';
+                const orderBooksInfo = data.order_books_included ? '<br>📖 Данные стаканов включены' : '';
+                document.getElementById('customSummary').innerHTML = `
+                    📊 Обработано файлов: <strong>${data.files_count}</strong>${detailsInfo}<br>
+                    📈 ${itemsLabel}: <strong>${data.markets_count}</strong>${orderBooksInfo}<br>
+                    💡 Метод: сумма Volume 24h из всех выбранных снепшотов
+                `;
+
+                // Отображаем таблицу
+                const table = document.getElementById('customTable');
+                const isOutcomes = data.calculate_outcomes || false;
+                const showPrice = document.getElementById('showPriceCheckbox').checked;
+                const showMarketVolume = document.getElementById('showMarketVolumeCheckbox').checked;
+                const showVolume7d = document.getElementById('showVolume7dCheckbox').checked;
+                const hasOrderBooks = data.order_books_included || false;
+
+                let html = `
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            ${isOutcomes ? '<th>Тип</th>' : ''}
+                            ${isOutcomes ? '<th>Исход</th>' : ''}
+                            ${isOutcomes && showPrice ? '<th>Цена</th>' : ''}
+                            <th>Сумма Volume 24h<br>(${data.files_count} файлов)</th>
+                            ${showVolume7d ? '<th>Volume 7d<br>(из свежего файла)</th>' : ''}
+                            ${isOutcomes && showMarketVolume ? '<th>Объём маркета<br>(все исходы)</th>' : ''}
+                            ${hasOrderBooks ? '<th>Best Bid</th>' : ''}
+                            ${hasOrderBooks ? '<th>Best Ask</th>' : ''}
+                            ${hasOrderBooks ? '<th>Спред</th>' : ''}
+                            ${hasOrderBooks ? '<th>Спред %</th>' : ''}
+                            ${hasOrderBooks ? '<th>Ликв. Bid<br>(в диапазоне)</th>' : ''}
+                            ${hasOrderBooks ? '<th>Ликв. Ask<br>(в диапазоне)</th>' : ''}
+                `;
+
+                // Добавляем заголовки для детализации
+                if (data.show_details && data.filenames) {
+                    data.filenames.forEach(filename => {
+                        // Укорачиваем имя файла
+                        const shortName = filename.replace('opinion_snapshot_', '').replace('.xlsx', '');
+                        html += `<th style="font-size: 10px;">Vol 24h<br>${shortName}</th>`;
+                    });
+                }
+
+                html += `
+                        </tr>
+                    </thead>
+                    <tbody>
+                `;
+                
+                data.results.forEach(item => {
+                    // Определяем класс строки по типу цвета
+                    let rowClass = '';
+                    if (item.color_type === 'green') {
+                        rowClass = 'bonus-row';  // Зелёный - все исходы
+                    } else if (item.color_type === 'yellow') {
+                        rowClass = 'partial-bonus-row';  // Жёлтый - некоторые исходы
+                    }
+                    
+                    html += `
+                        <tr class="${rowClass}" data-market-type="${item.market_type || ''}">
+                            <td>${item.market_id}</td>
+                            <td>${item.title}</td>
+                            ${isOutcomes ? `<td>${item.market_type || 'N/A'}</td>` : ''}
+                            ${isOutcomes ? `<td>${item.outcome}</td>` : ''}
+                            ${isOutcomes && showPrice ? `<td>${item.price !== null && item.price !== undefined ? item.price.toFixed(4) : 'N/A'}</td>` : ''}
+                            <td>$${item.custom_volume.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                            ${showVolume7d ? `<td>$${item.volume_7d !== null && item.volume_7d !== undefined ? item.volume_7d.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : 'N/A'}</td>` : ''}
+                            ${isOutcomes && showMarketVolume ? `<td>$${item.market_volume.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>` : ''}
+                            ${hasOrderBooks ? `<td>${item.best_bid !== null && item.best_bid !== undefined ? item.best_bid.toFixed(4) : 'N/A'}</td>` : ''}
+                            ${hasOrderBooks ? `<td>${item.best_ask !== null && item.best_ask !== undefined ? item.best_ask.toFixed(4) : 'N/A'}</td>` : ''}
+                            ${hasOrderBooks ? `<td>${item.spread !== null && item.spread !== undefined ? item.spread.toFixed(4) : 'N/A'}</td>` : ''}
+                            ${hasOrderBooks ? `<td>${item.spread_percent !== null && item.spread_percent !== undefined ? item.spread_percent.toFixed(2) + '%' : 'N/A'}</td>` : ''}
+                            ${hasOrderBooks ? `<td>$${item.liquidity_bid !== null && item.liquidity_bid !== undefined ? item.liquidity_bid.toFixed(2) : '0.00'}</td>` : ''}
+                            ${hasOrderBooks ? `<td>$${item.liquidity_ask !== null && item.liquidity_ask !== undefined ? item.liquidity_ask.toFixed(2) : '0.00'}</td>` : ''}
+                    `;
+
+                    // Добавляем детализацию если есть
+                    if (data.show_details && item.details) {
+                        item.details.forEach(detailVal => {
+                            html += `<td>$${detailVal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>`;
+                        });
+                    }
+
+                    html += '</tr>';
+                });
+
+                html += '</tbody>';
+                table.innerHTML = html;
+
+                // Применяем сортировку к таблице
+                makeSortable(table);
+
+                resultsDiv.style.display = 'block';
+                saveBtn.style.display = 'inline-block';
+            })
+            .catch(error => {
+                alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${error.message}</div>`;
+            });
+        }
+
+        function saveCustomVolume() {
+            if (!currentCustomVolume) {
+                alert('Нет данных для сохранения');
+                return;
+            }
+
+            const alertDiv = document.getElementById('customAlert');
+            alertDiv.innerHTML = '<div class="alert">⏳ Сохраняю в Excel...</div>';
+
+            fetch('/api/save_custom_volume', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(currentCustomVolume)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                alertDiv.innerHTML = `<div class="alert alert-success">✅ Сохранено: ${data.filename}</div>`;
+                setTimeout(() => location.reload(), 2000);
+            })
+            .catch(error => {
+                alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${error.message}</div>`;
+            });
+        }
+
+        // === ФУНКЦИИ ДЛЯ РАБОТЫ СО СТАКАНАМИ ===
+        
+        let orderbooksCheckInterval = null;
+
+        function startOrderbooksCollection() {
+            const sourceFile = document.getElementById('orderbooksSourceFile').value;
+            const proxiesText = document.getElementById('orderbooksProxies').value.trim();
+            const alertDiv = document.getElementById('orderbooksAlert');
+            const progressContainer = document.getElementById('orderbooksProgressContainer');
+            const btn = document.getElementById('collectOrderbooksBtn');
+
+            if (!sourceFile) {
+                alertDiv.innerHTML = '<div class="alert alert-error">❌ Выберите Excel файл</div>';
+                return;
+            }
+
+            // Парсим прокси (по одному на строку)
+            const proxies = proxiesText ? proxiesText.split('\n').map(p => p.trim()).filter(p => p.length > 0) : [];
+            
+            // Количество потоков = количество прокси (если есть)
+            const threads = proxies.length > 0 ? proxies.length : 1;
+
+            // Скрываем предыдущие сообщения
+            alertDiv.innerHTML = '';
+            progressContainer.style.display = 'block';
+            btn.disabled = true;
+
+            const requestBody = { 
+                source_file: sourceFile,
+                threads: threads
+            };
+            
+            if (proxies.length > 0) {
+                requestBody.proxies = proxies;
+            }
+
+            console.log(`🚀 Запуск сбора: ${threads} потоков, ${proxies.length} прокси`);
+
+            // Запускаем сбор
+            fetch('/api/collect_order_books', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Начинаем проверку статуса
+                checkOrderbooksStatus();
+            })
+            .catch(error => {
+                alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${error.message}</div>`;
+                progressContainer.style.display = 'none';
+                btn.disabled = false;
+            });
+        }
+
+        function checkOrderbooksStatus() {
+            const progressFill = document.getElementById('orderbooksProgressFill');
+            const progressMessage = document.getElementById('orderbooksProgressMessage');
+            const progressDetail = document.getElementById('orderbooksProgressDetail');
+            const alertDiv = document.getElementById('orderbooksAlert');
+            const btn = document.getElementById('collectOrderbooksBtn');
+            const progressContainer = document.getElementById('orderbooksProgressContainer');
+
+            orderbooksCheckInterval = setInterval(() => {
+                fetch('/api/order_books_status')
+                    .then(response => response.json())
+                    .then(status => {
+                        if (status.error) {
+                            clearInterval(orderbooksCheckInterval);
+                            alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${status.error}</div>`;
+                            progressContainer.style.display = 'none';
+                            btn.disabled = false;
+                            return;
+                        }
+
+                        // Обновляем прогресс
+                        progressFill.style.width = status.progress + '%';
+                        progressFill.textContent = status.progress + '%';
+                        progressMessage.textContent = status.message;
+                        
+                        // Показываем детальный прогресс
+                        if (status.total_markets > 0) {
+                            progressDetail.textContent = `Маркет ${status.current_market} из ${status.total_markets}`;
+                        }
+
+                        if (!status.running && status.progress === 100) {
+                            clearInterval(orderbooksCheckInterval);
+                            alertDiv.innerHTML = `<div class="alert alert-success">✅ Готово! Файл: ${status.filename}</div>`;
+                            progressContainer.style.display = 'none';
+                            btn.disabled = false;
+                            
+                            // Обновляем список файлов
+                            loadOrderbooksFiles();
+                            
+                            // Перезагружаем страницу через 2 секунды
+                            setTimeout(() => location.reload(), 2000);
+                        }
+                    })
+                    .catch(error => {
+                        clearInterval(orderbooksCheckInterval);
+                        alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${error.message}</div>`;
+                        progressContainer.style.display = 'none';
+                        btn.disabled = false;
+                    });
+            }, 1000);
+        }
+
+        function loadOrderbooksFiles() {
+            const contentDiv = document.getElementById('orderbooksFilesContent');
+            const mergeListDiv = document.getElementById('orderBooksMergeFilesList');
+            
+            fetch('/api/list_files?type=order_books')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.files && data.files.length > 0) {
+                        let html = '';
+                        let mergeHtml = '';
+                        
+                        data.files.forEach(file => {
+                            html += `
+                                <div class="file-item">
+                                    <div class="file-info">
+                                        <div class="file-name">📖 ${file}</div>
+                                    </div>
+                                    <div class="file-actions">
+                                        <button class="btn btn-secondary" onclick="downloadFile('${file}')">⬇️ Скачать</button>
+                                        <button class="btn btn-info" onclick="viewOrderbooksData('${file}')">👁️ Просмотр</button>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            mergeHtml += `
+                                <div style="padding: 5px 0; border-bottom: 1px solid #eee;">
+                                    <label style="cursor: pointer; display: block;">
+                                        <input type="checkbox" class="merge-file-checkbox" value="${file}" style="margin-right: 10px;">
+                                        ${file}
+                                    </label>
+                                </div>
+                            `;
+                        });
+                        
+                        contentDiv.innerHTML = html;
+                        mergeListDiv.innerHTML = mergeHtml;
+                    } else {
+                        contentDiv.innerHTML = '<p style="color: #999;">Пока нет собранных данных стаканов</p>';
+                        mergeListDiv.innerHTML = '<p style="color: #999;">Нет файлов для объединения</p>';
+                    }
+                })
+                .catch(error => {
+                    contentDiv.innerHTML = '<p style="color: #f44;">Ошибка загрузки списка файлов</p>';
+                    mergeListDiv.innerHTML = '<p style="color: #f44;">Ошибка загрузки списка файлов</p>';
+                });
+        }
+
+        function mergeOrderBooksFiles() {
+            const checkboxes = document.querySelectorAll('.merge-file-checkbox:checked');
+            const files = Array.from(checkboxes).map(cb => cb.value);
+            const alertDiv = document.getElementById('mergeOrderBooksAlert');
+            
+            if (files.length < 2) {
+                alertDiv.innerHTML = '<div class="alert alert-error">❌ Выберите минимум 2 файла для объединения</div>';
+                return;
+            }
+            
+            alertDiv.innerHTML = '<div class="alert">⏳ Объединяю файлы...</div>';
+            
+            fetch('/api/merge_order_books', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ files: files })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                alertDiv.innerHTML = `
+                    <div class="alert alert-success">
+                        ✅ Файлы объединены!<br>
+                        📊 Всего маркетов: ${data.total_markets}<br>
+                        📝 Уникальных: ${data.unique_markets}<br>
+                        🔄 Дубликатов заменено: ${data.duplicates_replaced}<br>
+                        💾 Файл: ${data.filename}
+                    </div>
+                `;
+                
+                // Обновляем список файлов
+                loadOrderbooksFiles();
+                
+                // Снимаем все чекбоксы
+                document.querySelectorAll('.merge-file-checkbox').forEach(cb => cb.checked = false);
+            })
+            .catch(error => {
+                alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${error.message}</div>`;
+            });
+        }
+
+        function viewOrderbooksData(filename) {
+            const alertDiv = document.getElementById('orderbooksAlert');
+            alertDiv.innerHTML = '<div class="alert">⏳ Загрузка данных...</div>';
+            
+            fetch(`/api/order_books/${filename}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    
+                    // Показываем статистику
+                    let statsHtml = `
+                        <div class="alert alert-success">
+                            <h3>📊 Статистика по ${filename}</h3>
+                            <p><strong>Маркетов:</strong> ${data.total_markets}</p>
+                            <p><strong>Исходов:</strong> ${data.total_outcomes}</p>
+                            <p><strong>Ордеров:</strong> ${data.total_orders}</p>
+                            <p><strong>Общий объём:</strong> ${data.total_volume.toFixed(2)}</p>
+                            <p><strong>Timestamp:</strong> ${data.timestamp}</p>
+                        </div>
+                    `;
+                    
+                    // Добавляем таблицу с детальными данными
+                    if (data.markets && data.markets.length > 0) {
+                        statsHtml += '<div style="overflow-x: auto; margin-top: 20px;"><table class="comparison-table">';
+                        statsHtml += '<thead><tr><th>Market ID</th><th>Title</th><th>Type</th><th>Outcomes</th><th>Total Orders</th><th>Total Volume</th></tr></thead>';
+                        statsHtml += '<tbody>';
+                        
+                        data.markets.forEach(market => {
+                            const totalOrders = market.outcomes.reduce((sum, o) => sum + o.total_orders, 0);
+                            const totalVolume = market.outcomes.reduce((sum, o) => sum + o.total_volume, 0);
+                            
+                            statsHtml += `
+                                <tr>
+                                    <td>${market.market_id}</td>
+                                    <td>${market.title}</td>
+                                    <td>${market.type}</td>
+                                    <td>${market.outcomes_count}</td>
+                                    <td>${totalOrders}</td>
+                                    <td>${totalVolume.toFixed(2)}</td>
+                                </tr>
+                            `;
+                        });
+                        
+                        statsHtml += '</tbody></table></div>';
+                    }
+                    
+                    alertDiv.innerHTML = statsHtml;
+                })
+                .catch(error => {
+                    alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${error.message}</div>`;
+                });
+        }
+
+        // Загрузка списка файлов стаканов при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            if (document.getElementById('orderbooksFilesContent')) {
+                loadOrderbooksFiles();
+            }
+            if (document.getElementById('liquiditySourceFile')) {
+                loadOrderbooksFilesForLiquidity();
+            }
+        });
+
+        function loadOrderbooksFilesForLiquidity() {
+            const select = document.getElementById('liquiditySourceFile');
+            
+            fetch('/api/list_files?type=order_books')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.files && data.files.length > 0) {
+                        data.files.forEach(file => {
+                            const option = document.createElement('option');
+                            option.value = file;
+                            option.textContent = file;
+                            select.appendChild(option);
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки списка файлов:', error);
+                });
+        }
+
+        function analyzeLiquidity() {
+            const filename = document.getElementById('liquiditySourceFile').value;
+            const depth = parseFloat(document.getElementById('liquidityDepth').value);
+            const alertDiv = document.getElementById('liquidityAlert');
+            const resultsDiv = document.getElementById('liquidityResults');
+            const table = document.getElementById('liquidityTable');
+            
+            if (!filename) {
+                alertDiv.innerHTML = '<div class="alert alert-error">❌ Выберите файл</div>';
+                return;
+            }
+            
+            if (!depth || depth <= 0) {
+                alertDiv.innerHTML = '<div class="alert alert-error">❌ Укажите корректный диапазон углубления</div>';
+                return;
+            }
+            
+            alertDiv.innerHTML = '<div class="alert">⏳ Анализирую ликвидность...</div>';
+            resultsDiv.style.display = 'none';
+            
+            fetch('/api/analyze_liquidity', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    filename: filename,
+                    depth: depth
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                alertDiv.innerHTML = `<div class="alert alert-success">✅ Анализ завершён для ${data.total_outcomes} исходов</div>`;
+                
+                // Формируем таблицу
+                let html = `
+                    <thead>
+                        <tr>
+                            <th>Market ID</th>
+                            <th>Название маркета</th>
+                            <th>Исход</th>
+                            <th>Best Bid</th>
+                            <th>Best Ask</th>
+                            <th>Спред</th>
+                            <th>Спред %</th>
+                            <th>Ликв. Bid<br>(в диапазоне ${depth})</th>
+                            <th>Ликв. Ask<br>(в диапазоне ${depth})</th>
+                            <th>Всего ордеров</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                `;
+                
+                data.results.forEach(result => {
+                    const spread = result.best_ask && result.best_bid ? (result.best_ask - result.best_bid).toFixed(4) : 'N/A';
+                    const spreadPercent = result.spread_percent !== null ? result.spread_percent.toFixed(2) + '%' : 'N/A';
+                    
+                    html += `
+                        <tr>
+                            <td>${result.market_id}</td>
+                            <td>${result.market_title}</td>
+                            <td>${result.outcome_title}</td>
+                            <td>${result.best_bid !== null ? result.best_bid.toFixed(4) : 'N/A'}</td>
+                            <td>${result.best_ask !== null ? result.best_ask.toFixed(4) : 'N/A'}</td>
+                            <td>${spread}</td>
+                            <td>${spreadPercent}</td>
+                            <td>$${result.liquidity_bid.toFixed(2)}</td>
+                            <td>$${result.liquidity_ask.toFixed(2)}</td>
+                            <td>${result.total_orders}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody>';
+                table.innerHTML = html;
+                
+                resultsDiv.style.display = 'block';
+                
+                // Делаем таблицу сортируемой
+                makeSortable(table);
+            })
+            .catch(error => {
+                alertDiv.innerHTML = `<div class="alert alert-error">❌ Ошибка: ${error.message}</div>`;
+            });
+        }
+    </script>
+</body>
+</html>
